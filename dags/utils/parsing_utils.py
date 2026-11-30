@@ -13,7 +13,15 @@ from utils.postgres_utils import pg_connect
 API_host = Variable.get("API_host")
 
 
-
+def pg_connect():
+    postgres_hook = BaseHook.get_connection(pipeline_config['db_connection'])
+    return {
+        "dbname": postgres_hook.schema,
+        "user": postgres_hook.login,
+        "host": postgres_hook.host,
+        "port": postgres_hook.port,
+        "password": postgres_hook.password,
+    }
 
 
 
