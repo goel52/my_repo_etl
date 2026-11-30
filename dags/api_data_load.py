@@ -5,6 +5,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from utils.parsing_utils import get_insert_user_activity_log, get_insert_user_order_log
 from utils.postgres_utils import execute_postgres_query
+from utils.postgres_utils import pg_connect
 
 default_args = {
     'owner': 'airflow',
