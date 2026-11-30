@@ -6,6 +6,8 @@ import requests
 from airflow.models import Variable
 from data_models.user_activity_log_model import UserActivityModel
 from data_models.user_order_log_model import UserOrderModel
+
+from utils.postgres_utils import pg_connect
 # импорт pg_connect
 
 API_host = Variable.get("API_host")
