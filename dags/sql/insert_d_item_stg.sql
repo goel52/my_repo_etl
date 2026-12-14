@@ -9,7 +9,7 @@ WITH
              uol.date_time::date = '{{ ds }}'
          ORDER BY uol.item_id, date_time DESC
 )
-INSERT INTO stg.d_item (id, item_id, item_name)
+INSERT INTO public.d_item_st (id, item_id, item_name)
 SELECT --получаем изменённые строки и вставляем данные
        dim.id,
        uol.item_id,
