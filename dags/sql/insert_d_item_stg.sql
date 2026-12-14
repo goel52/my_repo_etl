@@ -1,16 +1,21 @@
-BEGIN TRANSACTION;
-
-UPDATE public.d_item
-set end_date = '{{ ds }}'::date - interval '1 day'
-WHERE id IN (SELECT id
-             FROM public.d_item_stg
-             WHERE id IS NOT NULL); --обновляем end_date
-
-INSERT INTO public.d_item(item_id, item_name, start_date, end_date)
-SELECT stg.item_id,
-       stg.item_name,
-       '{{ ds }}',
-       '9999-12-31'
-FROM public.d_item_stg stg; -- вставляем актуальное инфо
-
-COMMIT TRANSACTION;
+WITH
+     api_data AS ( --актуальные на дату расчёта данные в источнике
+         SELECT DISTINCT
+         ON (uol.item_id)
+             uol.item_id,
+             uol.item_name
+         FROM ods.user_order_log uol
+         WHERE
+             uol.date_time::date = '{{ ds }}'
+         ORDER BY uol.item_id, date_time DESC
+)
+INSERT INTO stg.d_item (id, item_id, item_name)
+SELECT --получаем изменённые строки и вставляем данные
+       dim.id,
+       uol.item_id,
+       uol.item_name
+FROM api_data uol
+         LEFT join cdm.d_item dim on dim.item_id = uol.item_id
+         and '{{ ds }}' BETWEEN start_date AND end_date
+WHERE (uol.item_name != dim.item_name and dim.end_date='9999-12-31') -- and dim.end_date='9999-12-31' условие нужно, чтобы не менять историю, даже если на источнике поменялось
+OR dim.item_id IS NULL;
