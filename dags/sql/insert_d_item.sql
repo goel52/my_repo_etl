@@ -6,7 +6,7 @@ WHERE id IN (SELECT id
              FROM stg.d_item
              WHERE id IS NOT NULL); --обновляем end_date
 
-INSERT INTO public.d_item_stg(item_id, item_name, start_date, end_date)
+INSERT INTO public.d_item_stg (item_id, item_name, start_date, end_date)
 SELECT stg.item_id,
        stg.item_name,
        '{{ ds }}',
